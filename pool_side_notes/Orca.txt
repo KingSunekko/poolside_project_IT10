@@ -1,0 +1,4 @@
+Inspect the existing project and preserve all existing instructions. Append the following Poolside documentation rule once to AGENTS.md and CLAUDE.md if present. Then create or update docs/Poolside Progress.md with a baseline from the actual project. Do not modify application code for this setup.
+
+## Poolside documentation
+Before working, read docs/Poolside Progress.md if available. After each task that changes the system, update that note before replying. Keep a current phase, status, next task and a link to [[Poolside Changes]] at the top. Append a dated entry under the relevant phase describing the user-visible change, why it was made, affected paths, tests actually run and outcomes, untested work and blockers. Preserve previous entries and personal notes. Use plain English. Never include credentials, personal records or raw diffs. Never guess a phase or mark unverified work complete. Report if the note could not be updated.
