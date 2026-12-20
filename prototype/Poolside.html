@@ -11,7 +11,8 @@
                 const content = document.getElementById("content");
                 if (content.getAttribute("aria-busy") === "true") {
                     content.setAttribute("aria-busy", "false");
-                    content.textContent = "Poolside could not start. Keep the HTML, CSS and JavaScript files together, then reload.";
+                    document.getElementById("access").textContent =
+                        "Poolside could not start. Check the prototype files and browser storage. Back up existing data before troubleshooting.";
                 }
             });
         </script>
@@ -33,7 +34,7 @@
             </div>
             <nav id="nav" aria-label="Main"></nav>
             <footer>
-                <small>LOCAL DEMO · v1.1</small>
+                <small>LOCAL DEMO · v1.2</small>
                 <button
                     id="reset"
                     title="Reset demo"
@@ -63,9 +64,7 @@
             <p id="detail"></p>
             <form method="dialog" class="flex">
                 <button value="cancel" autofocus>Go back</button>
-                <button class="primary" value="yes" id="accept">
-                    Confirm
-                </button>
+                <button class="primary" value="yes" id="accept">Confirm</button>
             </form>
         </dialog>
         <div id="toast" role="status"></div>

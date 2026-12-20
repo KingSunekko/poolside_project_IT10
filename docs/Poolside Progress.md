@@ -98,3 +98,12 @@ Profile now has a desktop sidebar shortcut with initials, a dashboard return lin
 Updated app/Providers/Filament/PoolsidePanelProvider.php, resources/views/poolside.blade.php, resources/views/poolside-layout.blade.php and public/poolside.css. Added app/Poolside/Auth/EditProfile.php, resources/views/poolside/auth/profile.blade.php, resources/views/poolside/shared/initials.blade.php, public/css/poolside-profile.css and tests/Feature/PoolsideProfileTest.php. Updated docs/Poolside Progress.md. Reusing Filament field methods preserves password validation. The new password spans the row until confirmation appears. Mobile keeps its existing header account link.
 
 New profile tests failed before implementation. Final Laravel suite passed 13 tests with 103 assertions including name updates, invalid current password rejection and password change. Edge checked rendered test fixtures for profile and dashboard at 320, 390, 861 and 1200 px without horizontal overflow before the final password width adjustment. Replaying test HTML against a separate server produced a 404 overlay. Blocked POST requests for static visual checks and tested saves with Livewire in isolation. No signed-in browser save or physical device test.
+
+
+## Prototype v1.2 · 2026-12-21 00:53:58 PHT (UTC+08:00)
+
+Standalone prototype v1.2 · PS-201–212 completed. Open prototype/Poolside.html in Edge and use the fictional demo selector. Do not use personal information. Browser-only sessions do not secure data. Photos and phones clear on reload or logout. Review pending. No Phase 3 work.
+
+Changed prototype/Poolside.html and prototype/poolside.js. Added prototype/accounts.js, prototype/accounts.css and prototype/phase2-test.cjs. Account management reuses the original ledger, stable user indexes and debt formula. Group switching now keeps identity fixed. Cloning the seed prevents migration from modifying defaults. Startup protects unreadable storage.
+
+Isolated Edge regression suite passed authentication, profile, roles, mobile navigation, admin actions, ledger, loan, repayment, penalty and migration cases. No physical device or backend checks. See Obsidian Development Logs/2026-12-21 - Phase 2 account prototype.md for linked test evidence, limitations and lessons.

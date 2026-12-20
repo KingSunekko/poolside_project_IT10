@@ -1,59 +1,270 @@
-body.guest :is(aside,main,#shade),body:not(.guest) #access{display:none}
-#access{display:grid;grid-template-columns: minmax(340px, 46%) 1fr;min-height:100dvh}
-.story{background:radial-gradient(ellipse at 95% 70%,#21654e,transparent 65%),#103d33;color:white;padding:clamp(32px,5vw,86px);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
-.story strong{margin:0}
-.story small,.story em{color:#cef68b;font-style:normal}
-.story small{letter-spacing:.18em;font-weight:700}
-.story h2{font-size:clamp(36px,4vw,76px);letter-spacing:-.05em;line-height:1.08;margin:16px 0}
-.story p{font-size:17px;color:#d4e7db;max-width:400px;line-height:1.6}
-.scene{position:relative;height:clamp(160px,27vh,300px);overflow:hidden;border-radius:24px;background:repeating-radial-gradient(ellipse at 70% 110%,transparent 0 22px,#b9fa9024 23px 24px)}
-.scene .art{position:absolute;height:100%;width:100%;inset:0;opacity:1;display:block}
-.features{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.features svg{color:#cef68b}
-.entrySide{display:grid;place-items:center;padding:40px 24px;background:var(--surface);min-width:0}
-.entrySide>div{width:min(100%,410px);min-width:0}
-.entrySide h1{font-size:clamp(28px,3vw,38px);line-height:1.15;letter-spacing:-.04em;margin:0}
-.entrySide #theme{float:right}
-.entrySide #theme span{display:none}
-.entrySide p,.profileGrid p{color:var(--muted)}
-.entrySide label,.entry label{margin:14px 0 6px;font-weight:600;font-size:14px}
-.control{position:relative}
-.control input,.wide,.demo select,meter{width:100%}
-.control input,.wide,.demo select{min-height:46px}
-.control input:has(+button){padding-right:70px}
-.control button{position:absolute;right:3px;top:3px;border:none;background:transparent;color:var(--accent)}
-label input[type=checkbox]{display:inline-block;width:17px;height:17px;margin:0 5px 0 0;vertical-align:middle;accent-color:#17644d}
-.entrySide .row{flex-wrap:wrap;gap:4px}
-.entrySide .row label{margin:10px 0}
-.center{text-align:center;margin:8px auto}
-.wide{margin-top:12px}
-.demo{background:var(--soft);padding:18px;border-radius:16px;border:1px solid var(--line)}
-.demo label{margin-top:0}
-[aria-invalid=true]{border-color:#c04435}
-small[role=alert]{color:#ab3228}
-.dark small[role=alert]{color:#ffb2a8}
-.identity{overflow-wrap:anywhere;margin:14px 0}
-.identity .avatar,#preview .avatar{display:grid;width:60px;height:60px;font-size:22px;place-items:center;margin:0 0 12px}
-.photo{object-fit:cover;padding:0;border-radius:50%}
-.profileGrid,#directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.profileGrid section{min-width:0;margin:0}
-#content>h1{margin:24px 0}
-#directory{grid-template-columns:2fr repeat(3,minmax(0,1fr))}
-#results td{white-space:nowrap}
-#results button{padding:8px}
-dialog{max-height:92dvh;overflow:auto}
-#form>.flex{margin-top:20px}
-#toast{pointer-events:none}
-#profile .username{max-width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:1100px){#directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){
-#access,.profileGrid{grid-template-columns:minmax(0,1fr)}
-#access{grid-template-rows:auto 1fr}
-.story{padding:20px 24px}
-.story>div{display:none}
-.entrySide{padding:28px 20px;align-items:start}
-#directory{gap:6px}
-#directory label{margin:5px 0}
-#directory select,#directory input{padding-inline:6px}
-.profileGrid .row{flex-wrap:wrap}
+body.guest :is(aside, main, #shade),
+body:not(.guest) #access {
+    display: none;
+}
+#access {
+    display: grid;
+    grid-template-columns: minmax(340px, 46%) 1fr;
+    min-height: 100dvh;
+}
+.story {
+    background:
+        radial-gradient(ellipse at 95% 70%, #21654e, transparent 65%), #103d33;
+    color: white;
+    padding: clamp(32px, 5vw, 86px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+}
+.story strong {
+    margin: 0;
+}
+.story small,
+.story em {
+    color: #cef68b;
+    font-style: normal;
+}
+.story small {
+    letter-spacing: 0.18em;
+    font-weight: 700;
+}
+.story h2 {
+    font-size: clamp(36px, 4vw, 76px);
+    letter-spacing: -0.05em;
+    line-height: 1.08;
+    margin: 16px 0;
+}
+.story p {
+    font-size: 17px;
+    color: #d4e7db;
+    max-width: 400px;
+    line-height: 1.6;
+}
+.scene {
+    position: relative;
+    height: clamp(160px, 27vh, 300px);
+    overflow: hidden;
+    border-radius: 24px;
+    background: repeating-radial-gradient(
+        ellipse at 70% 110%,
+        transparent 0 22px,
+        #b9fa9024 23px 24px
+    );
+}
+.scene .art {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    inset: 0;
+    opacity: 1;
+    display: block;
+}
+.features {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.features svg {
+    color: #cef68b;
+}
+.entrySide {
+    display: grid;
+    place-items: center;
+    padding: 40px 24px;
+    background: var(--surface);
+    min-width: 0;
+}
+.entrySide > div {
+    width: min(100%, 410px);
+    min-width: 0;
+}
+.entrySide h1 {
+    font-size: clamp(28px, 3vw, 38px);
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+    margin: 0;
+}
+.entrySide #theme {
+    float: right;
+}
+.entrySide #theme span {
+    display: none;
+}
+.entrySide p,
+.profileGrid p {
+    color: var(--muted);
+}
+.entrySide label,
+.entry label {
+    margin: 14px 0 6px;
+    font-weight: 600;
+    font-size: 14px;
+}
+.control {
+    position: relative;
+}
+.control input,
+.wide,
+.demo select,
+meter {
+    width: 100%;
+}
+.control input,
+.wide,
+.demo select {
+    min-height: 46px;
+}
+.control input:has(+ button) {
+    padding-right: 70px;
+}
+.control button {
+    position: absolute;
+    right: 3px;
+    top: 3px;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+}
+label input[type="checkbox"] {
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    margin: 0 5px 0 0;
+    vertical-align: middle;
+    accent-color: #17644d;
+}
+.entrySide .row {
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.entrySide .row label {
+    margin: 10px 0;
+}
+.center {
+    text-align: center;
+    margin: 8px auto;
+}
+.wide {
+    margin-top: 12px;
+}
+.demo {
+    background: var(--soft);
+    padding: 18px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+}
+.demo label {
+    margin-top: 0;
+}
+[aria-invalid="true"] {
+    border-color: #c04435;
+}
+small[role="alert"] {
+    color: #ab3228;
+}
+.dark small[role="alert"] {
+    color: #ffb2a8;
+}
+.identity {
+    overflow-wrap: anywhere;
+    margin: 14px 0;
+}
+.identity .avatar,
+#preview .avatar {
+    display: grid;
+    width: 60px;
+    height: 60px;
+    font-size: 22px;
+    place-items: center;
+    margin: 0 0 12px;
+}
+.photo {
+    object-fit: cover;
+    padding: 0;
+    border-radius: 50%;
+}
+.profileGrid,
+#directory {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.profileGrid section {
+    min-width: 0;
+    margin: 0;
+}
+#content > h1 {
+    margin: 24px 0;
+}
+#directory {
+    grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
+}
+#results td {
+    white-space: nowrap;
+}
+#results button {
+    padding: 8px;
+}
+dialog {
+    max-height: 92dvh;
+    overflow: auto;
+}
+#form > .flex {
+    margin-top: 20px;
+}
+#toast {
+    pointer-events: none;
+}
+#profile .username {
+    max-width: 155px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@media (max-width: 1100px) {
+    #directory {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 760px) {
+    #access,
+    .profileGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #access {
+        grid-template-rows: auto 1fr;
+    }
+    .story {
+        padding: 20px 24px;
+    }
+    .story > div {
+        display: none;
+    }
+    .entrySide {
+        padding: 28px 20px;
+        align-items: start;
+    }
+    #directory {
+        gap: 6px;
+    }
+    #directory label {
+        margin: 5px 0;
+    }
+    #directory select,
+    #directory input {
+        padding-inline: 6px;
+    }
+    .profileGrid .row {
+        flex-wrap: wrap;
+    }
+}
+
+.scene .art {
+    z-index: 0;
+    max-width: none;
+}
+.hero button {
+    color: var(--ink);
 }

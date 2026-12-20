@@ -62,15 +62,22 @@ let seed = {
         },
     ],
 };
-let data = seed,
+let data,
     gi = 0,
     u = null,
     page = 0,
     g,
     timer;
 try {
-    data = JSON.parse(localStorage.poolside1 || "null") || seed;
-} catch { throw Error("Cannot read demo data. Original storage preserved."); }
+    data =
+        localStorage.poolside1 === undefined
+            ? structuredClone(seed)
+            : JSON.parse(localStorage.poolside1);
+    if (!Array.isArray(data.users) || !Array.isArray(data.groups))
+        throw Error("Invalid demo records");
+} catch {
+    throw Error("Cannot read demo data. Original storage preserved.");
+}
 const names = [
         "Dashboard",
         "Analysis",
@@ -97,19 +104,27 @@ const icon = (i) =>
         paths[i] +
         '"/></svg>',
     name = (i) => esc(data.users[i]),
-    avatar = (i) => photos.has(i) ? '<img class="avatar photo" alt="" src="' + photos.get(i) + '"> ' :
-        "<span class=avatar>" +
-        esc(
-            data.users[i]
-                .split(" ")
-                .map((s) => s[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase(),
-        ) +
-        "</span> ",
-    transactionTotal = (group,i,type) => sum(group.tx.filter(t=>t.u===i && t.type===type).map(t=>t.n)),
-    balance = (i, group = g) => sum(group.tx.filter((t) => t.u === i).map((t) => t.n)),
+    avatar = (i) =>
+        photos.has(i)
+            ? '<img class="avatar photo" alt="" src="' + photos.get(i) + '"> '
+            : "<span class=avatar>" +
+              esc(
+                  data.users[i]
+                      .split(" ")
+                      .map((s) => s[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase(),
+              ) +
+              "</span> ",
+    transactionTotal = (group, i, type) =>
+        sum(
+            group.tx
+                .filter((t) => t.u === i && t.type === type)
+                .map((t) => t.n),
+        ),
+    balance = (i, group = g) =>
+        sum(group.tx.filter((t) => t.u === i).map((t) => t.n)),
     cash = () => sum(g.tx.map((t) => t.n)),
     late = (r) =>
         Math.max(0, (Date.parse(day()) - Date.parse(r.due)) / 86400000),
@@ -240,8 +255,10 @@ function switchGroup(index) {
 }
 function navigation() {
     $("nav").innerHTML = names
-        .map(
-            (label, i) => i === 6 && !isAdmin() ? "" : `
+        .map((label, i) =>
+            i === 6 && !isAdmin()
+                ? ""
+                : `
  ${i === 0 ? "<small>OVERVIEW</small>" : i === 4 ? "<small>MANAGE</small>" : ""}
  <button title="${label}" aria-label="${label}" ${page === i ? 'class="active" aria-current="page"' : ""} onclick="go(${i})">${icon(i)}<span>${label}</span></button>`,
         )
@@ -261,7 +278,7 @@ function navigation() {
     const dark = body.classList.contains("dark");
     $("topbar").innerHTML = `
  <button id="menu" aria-controls="sidebar" aria-label="Open menu" onclick="toggleNav()">${icon("menu")}</button>
- <div class="group">${icon(4)}<select aria-label="Group" ${gi < 0 ? "disabled" : ""} onchange="switchGroup(+this.value)">${gi < 0 ? "<option>No groups</option>" : ""}${data.groups.map((group, i) => !group.members.includes(u) ? "" : '<option value="' + i + '" ' + (i === gi ? "selected" : "") + ">" + esc(group.name) + "</option>").join("")}</select></div>
+ <div class="group">${icon(4)}<select aria-label="Group" ${gi < 0 ? "disabled" : ""} onchange="switchGroup(+this.value)">${gi < 0 ? "<option>No groups</option>" : ""}${data.groups.map((group, i) => (!group.members.includes(u) ? "" : '<option value="' + i + '" ' + (i === gi ? "selected" : "") + ">" + esc(group.name) + "</option>")).join("")}</select></div>
  <div class="dropdown">
  <button class="tool" id="bell" aria-label="Notifications, ${notices.length}" data-bs-toggle="dropdown" aria-expanded="false">${icon("bell")}${notices.length ? "<sup>" + notices.length + "</sup>" : ""}</button>
  <div class="dropdown-menu dropdown-menu-end" aria-labelledby="bell"><h2>Notifications</h2>${notices.map((text) => '<button class="dropdown-item" onclick="go(3)">' + text + "</button>").join("") || "<p>No pending approvals or overdue loans.</p>"}</div></div>
@@ -494,8 +511,9 @@ const art =
     '<g transform="rotate(-24 87 62)"><circle cx="87" cy="62" r="38" fill="#90ba55" stroke="#175641" stroke-width="2"/><circle cx="92" cy="60" r="38" fill="#d4fa87" stroke="#175641" stroke-width="2"/><circle cx="92" cy="60" r="30" fill="none" stroke="#88b751" stroke-width="2"/><text x="77" y="75" font-size="44" font-weight="bold" fill="#236044">₱</text></g><path fill="#e5ffac" d="M26 40l4 12 10 4-10 3-4 12-4-12-10-3 10-4z"/></svg>';
 function render() {
     if (!signedIn()) return showAccess();
-    if (!data.groups[gi]?.members.includes(u)) gi = data.groups.findIndex(group => group.members.includes(u));
-    g = data.groups[gi] ?? {members: [], loans: [], tx: [], log: []};
+    if (!data.groups[gi]?.members.includes(u))
+        gi = data.groups.findIndex((group) => group.members.includes(u));
+    g = data.groups[gi] ?? { members: [], loans: [], tx: [], log: [] };
     navigation();
     if (page === 8) return showProfile();
     if (isAdmin() && (page === 6 || page === 7)) return showAdministration();
@@ -515,7 +533,8 @@ function render() {
         '<button class=primary onclick="edit(2)">' +
             icon("plus") +
             " Request loan</button>",
-        (ownsGroup() ? '<button onclick="edit(4)">Add member</button>' : '') + '<button class=primary onclick="edit(3)">' +
+        (ownsGroup() ? '<button onclick="edit(4)">Add member</button>' : "") +
+            '<button class=primary onclick="edit(3)">' +
             icon("plus") +
             " Create group</button>",
         '<button class=primary onclick="edit(5)">' +
@@ -574,11 +593,7 @@ function render() {
                 g.members.map((i) => [
                     name(i),
                     ...["Deposit", "Expense"].map((k) =>
-                        money(
-                            Math.abs(
-                                transactionTotal(g,i,k),
-                            ),
-                        ),
+                        money(Math.abs(transactionTotal(g, i, k))),
                     ),
                     money(balance(i)),
                     money(sum(g.loans.filter((r) => r.u === i).map(debt))),
@@ -597,17 +612,23 @@ function render() {
             "<section>" +
             table(
                 "Group|Creator|Members|Cash|Action",
-                data.groups.map((x, i) => !x.members.includes(u) ? null : [
-                    esc(x.name),
-                    name(x.members[0]),
-                    x.members.length,
-                    money(sum(x.tx.map((t) => t.n))),
-                    i === gi
-                        ? "Selected"
-                        : '<button onclick="switchGroup(' +
-                          i +
-                          ')">Open</button>',
-                ]).filter(Boolean),
+                data.groups
+                    .map((x, i) =>
+                        !x.members.includes(u)
+                            ? null
+                            : [
+                                  esc(x.name),
+                                  name(x.members[0]),
+                                  x.members.length,
+                                  money(sum(x.tx.map((t) => t.n))),
+                                  i === gi
+                                      ? "Selected"
+                                      : '<button onclick="switchGroup(' +
+                                        i +
+                                        ')">Open</button>',
+                              ],
+                    )
+                    .filter(Boolean),
             ) +
             "</section><section><h2>Current members</h2>" +
             g.members
@@ -628,9 +649,11 @@ function render() {
                         g.members.includes(i) ? "Member" : "Outside",
                         g.members.includes(i)
                             ? "Joined"
-                            : !ownsGroup() || !data.accounts[i].active ? "—" : '<button onclick="add(' +
-                              i +
-                              ')">Add to group</button>',
+                            : !ownsGroup() || !data.accounts[i].active
+                              ? "—"
+                              : '<button onclick="add(' +
+                                i +
+                                ')">Add to group</button>',
                     ]),
             ) +
             "</section>";
@@ -652,7 +675,13 @@ function render() {
     $("content").setAttribute("aria-busy", "false");
 }
 function add(i) {
-    if (!ownsGroup() || !data.accounts[i]?.active || g.members.includes(i)) return;
+    if (
+        !signedIn() ||
+        !ownsGroup() ||
+        !data.accounts[i]?.active ||
+        g.members.includes(i)
+    )
+        return;
     g.members.push(i);
     save("Added " + data.users[i] + " to group");
 }
@@ -661,7 +690,13 @@ function tx(i, n, type, note) {
 }
 function applyDecision(i, yes) {
     let r = g.loans[i];
-    if (!signedIn() || !r || (r.l !== u && (yes || r.u !== u)) || r.status !== "Pending") return;
+    if (
+        !signedIn() ||
+        !r ||
+        (r.l !== u && (yes || r.u !== u)) ||
+        r.status !== "Pending"
+    )
+        return;
     if (yes) {
         if (r.due < day() || balance(r.l) < r.n || balance(r.u) < r.own)
             return notify(
@@ -674,9 +709,16 @@ function applyDecision(i, yes) {
     save(r.status + " · " + r.note + " · " + money(r.n));
 }
 function edit(k, index) {
-    if (!signedIn() || (gi < 0 && ![3,5].includes(k)) || (k === 4 && !ownsGroup())) return;
+    if (
+        !signedIn() ||
+        (gi < 0 && ![3, 5].includes(k)) ||
+        (k === 4 && !ownsGroup())
+    )
+        return;
     if (k === 6 && (g.loans[index]?.u !== u || !debt(g.loans[index]))) return;
-    $("form").onsubmit=null;
+    if (k === 5 && !data.registration)
+        return notify("New accounts are paused by the administrator.");
+    $("form").onsubmit = null;
     let title = [
             "Contribute",
             "Spend savings",
@@ -688,7 +730,9 @@ function edit(k, index) {
         ][k],
         ids = data.users.map((_, i) => i),
         others = g.members.filter((i) => i !== u && data.accounts[i].active),
-        outside = ids.filter((i) => data.accounts[i].active && !g.members.includes(i)),
+        outside = ids.filter(
+            (i) => data.accounts[i].active && !g.members.includes(i),
+        ),
         r = g.loans[index];
     if (k === 4 && !outside.length)
         return notify("Everyone is already a member. Add a new friend first.");
@@ -722,6 +766,10 @@ function edit(k, index) {
         "</button>";
     let f = $("form"),
         error = (s) => ($("error").textContent = s);
+    $("error").setAttribute("aria-live", "polite");
+    f.querySelectorAll("input").forEach((input) => {
+        input.oninvalid = () => error(input.validationMessage);
+    });
     function update() {
         let n = +f.elements.n.value,
             borrow = k === 2 ? n : Math.max(0, n - balance(u)),
@@ -839,6 +887,11 @@ function edit(k, index) {
             if (data.users.some((x) => x.toLowerCase() === s.toLowerCase()))
                 return error("Name already exists.");
             appendMember(s);
+            data.audit.unshift([
+                day(),
+                u,
+                "Added directory member · ID " + data.users.length,
+            ]);
             msg = "Added " + s + " to directory";
         }
         if (k === 6) {
