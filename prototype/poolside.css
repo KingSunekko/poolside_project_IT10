@@ -1,3 +1,5 @@
+@import url("fonts/poppins/poppins.css");
+
 * {
     box-sizing: border-box;
 }
@@ -6,7 +8,7 @@ body {
     background: #f6f7f3;
     color: #19362e;
     font:
-        14px Arial,
+        14px Poppins,
         sans-serif;
 }
 aside {
@@ -295,7 +297,7 @@ body {
     background: var(--bg);
     color: var(--ink);
     font:
-        15px/1.45 "Segoe UI",
+        15px/1.45 "Poppins",
         system-ui,
         sans-serif;
     font-variant-numeric: tabular-nums;

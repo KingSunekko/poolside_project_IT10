@@ -61,7 +61,7 @@ const url = require("node:url").pathToFileURL(
         );
         await p.reload();
         await check(
-            'data.users[4]==="Legacy Friend" && JSON.stringify(data.groups)===JSON.stringify(seed.groups)',
+            'data.users[4]==="Legacy Friend" && data.groups[0].tx.length===seed.groups[0].tx.length && data.memberships.length===4',
         );
         await js("localStorage.clear()");
         await p.reload();
@@ -85,7 +85,7 @@ const url = require("node:url").pathToFileURL(
         await check("u===1 && balance(u)===8500");
         await p.reload();
         await check("u===1 && page===0");
-        await js("go(6);add(4);applyDecision(0,true)");
+        await js("go(6);edit(4);applyDecision(0,true)");
         await check(
             'page===0 && !g.members.includes(4)&& g.loans[0].status==="Pending"',
         );
@@ -95,7 +95,17 @@ const url = require("node:url").pathToFileURL(
         await check('page===1 && !body.classList.contains("drawer")');
         await width(1280);
         await click('nav [title="Dashboard"]');
-        await action(0, 100);
+        await js("edit(0)");
+        await fill("[name=n]", "100");
+        await click("[name=confirmed]");
+        await click("#submitBtn");
+        await p.waitForSelector("#modal", { state: "hidden" });
+        await check(
+            "balance(1)===8500 && data.contributions[0].status==='Pending'",
+        );
+        await js(
+            'beginSession(0);changeDemo(()=>reviewContribution(data.contributions[0].id,"Verified"));beginSession(1)',
+        );
         await action(1, 20, "Snack");
         await check("balance(1)===8580");
         await action(2, 200, "Books");
@@ -103,7 +113,9 @@ const url = require("node:url").pathToFileURL(
         await js("go(2)");
         await check('!!document.querySelector("table")');
         await js("go(7)");
-        await check("g.log.length===3");
+        await check(
+            "g.log.length===2 && data.events.some(e=>e.type==='Verified')",
+        );
         await out();
         await check(
             '$("a-email").value==="mika@example.com" && !sessionStorage.getItem("poolside.user")',
@@ -114,8 +126,8 @@ const url = require("node:url").pathToFileURL(
         await check(
             "debt(g.loans[0])===200 && balance(0)===3600 && debt({...g.loans[0],due:day(-2)})===1200",
         );
-        await js("add(1);add(6);add(4)");
-        await check("g.members.length===6");
+        await js("inviteUsers(g,[6,4])");
+        await check("g.members.length===4 && pendingInvites(g).length===2");
         await out();
         await demo(1);
         await js("edit(6,0)");
@@ -126,8 +138,11 @@ const url = require("node:url").pathToFileURL(
         await js("edit(3)");
         await fill("[name=note]", "Club");
         await click("#submitBtn");
+        await p.waitForSelector("#modal", { state: "hidden" });
         await check("ownsGroup()");
-        await js("switchGroup(0)");
+        await js(
+            "changeDemo(()=>inviteUsers(g,[0]));beginSession(0);changeDemo(()=>replyInvite(inbox()[0].id,'Accepted'));beginSession(1);changeDemo(()=>manage(g,'transfer',0));switchGroup(0)",
+        );
         await check("!ownsGroup() && u===1");
         console.log(
             "PASS migration, login, session, permissions, ledger, loan, penalty, repayment, groups",
@@ -222,7 +237,9 @@ const url = require("node:url").pathToFileURL(
             'document.querySelectorAll("#results tbody tr").length===1',
         );
         await js("changeStatus(4);applyDecision(1,true)");
-        await check('!$("confirmBox").open && g.loans[1].status==="Pending"');
+        await check(
+            '!$("confirmBox").open && gi===-1 && data.groups[0].loans[1].status==="Pending"',
+        );
         await click('#results button:text("View")');
         await click("#form button");
         await click('#results button:text("Edit")');

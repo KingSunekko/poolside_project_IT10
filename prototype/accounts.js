@@ -2,15 +2,17 @@
 const photos = new Map(),
     phones = new Map();
 const isAdmin = () => data.accounts[u]?.role === "Administrator";
-const ownsGroup = () => g?.members[0] === u;
+const ownsGroup = () => allowed(g, "manage");
 const signedIn = () =>
     Number.isInteger(u) &&
     data.accounts[u]?.active &&
-    sessionStorage.getItem("poolside.user") === String(u);
+    sessionStorage.getItem("poolside.user") === userId(u);
 const role = (i) =>
     data.accounts[i].role === "Administrator"
         ? "System administrator"
-        : data.groups.some((group) => group.members[0] === i)
+        : data.groups.some(
+                (group) => groupRole(group, i) === "Owner" && !group.archived,
+            )
           ? "Group owner"
           : "Group member";
 const statusText = (a) => (a.active ? "Active" : "Inactive");
@@ -29,6 +31,7 @@ function appendMember(full, username, email, active = true, role = "Member") {
             username += "x";
     }
     data.accounts.push({
+        id: uniqueId(),
         username,
         email: email || username + "@example.com",
         active,
@@ -39,9 +42,12 @@ function appendMember(full, username, email, active = true, role = "Member") {
 }
 function persistAccounts() {
     try {
-        localStorage.poolside1 = JSON.stringify(data);
+        persistDemo();
+        return true;
     } catch {
-        notify("Storage full or disabled. Changes last until reload.");
+        rollbackDemo();
+        notify("Unable to save account changes. Refresh and try again.");
+        return false;
     }
 }
 function migrateAccounts() {
@@ -62,14 +68,14 @@ function migrateAccounts() {
     appendMember("Robin Santos", "admin", null, true, "Administrator");
     appendMember("Noel Lim", "inactive", null, false);
     appendMember("Alex Tan", "newcomer");
-    persistAccounts();
 }
 function beginSession(id) {
     if (!data.accounts[id]?.active)
         return notify("This demo account is inactive.");
-    sessionStorage.setItem("poolside.user", id);
+    clearSavingsView();
+    sessionStorage.setItem("poolside.user", userId(id));
     u = id;
-    gi = data.groups.findIndex((group) => group.members.includes(u));
+    gi = selectedGroup();
     body.classList.remove("guest");
     $("access").replaceChildren();
     go(isAdmin() ? 6 : 0);
@@ -83,6 +89,7 @@ function logout() {
             photos.forEach((url) => URL.revokeObjectURL(url));
             photos.clear();
             phones.clear();
+            clearSavingsView();
             u = null;
             gi = -1;
             g = null;
@@ -273,7 +280,7 @@ function showAccess(mode = "login") {
     const demoOptions = data.accounts
         .map(
             (a, id) =>
-                `<option value="${id}">${esc(a.email)} · ${!a.active ? "Inactive" : a.username === "newcomer" ? "New member" : role(id)}</option>`,
+                `<option value="${id}">${name(id)} · ${esc(a.email)} · ${!a.active ? "Inactive" : a.username === "newcomer" ? "New member" : role(id)}</option>`,
         )
         .join("");
     let fields;
@@ -306,7 +313,7 @@ function showAccess(mode = "login") {
             "<p role=status>If the account exists, recovery would start now. No email was sent.</p>" +
             passwordFields();
     $("access").innerHTML =
-        `<div class="story"><strong><i>≋</i>Poolside</strong>
+        `<div class="story"><strong><img src="poolside-logo.png" alt="Poolside" width="180" style="display: block; max-width: 100%; height: auto; background: white; border-radius: 10px"></strong>
     <div><small>GROUP SAVINGS</small><h2>Save together.<br><em>Stay in control.</em></h2>
     <p>See what you’ve saved, follow shared expenses and review requests for your funds.</p></div>
     <div class="scene">${art}</div>
@@ -330,8 +337,8 @@ function showAccess(mode = "login") {
         } else if (mode === "register" && data.registration) {
             const id = appendMember(v.full, v.username, v.email);
             phones.set(id, v.phone);
-            data.audit.unshift([day(), id, "Registered member"]);
-            persistAccounts();
+            data.audit.unshift([day(), id, "Registered member", uniqueId()]);
+            if (!persistAccounts()) return;
             beginSession(id);
             notify("Account created. Use the demo selector next time.");
         } else if (mode === "forgot") showAccess("reset");
@@ -357,7 +364,7 @@ function welcomeMember() {
     screen(
         names[page],
         `<section class="hero">${art}<h2>Welcome, ${name(u)}</h2><p>No groups yet. Your savings and debt are both ₱0.</p>
-    <button onclick="edit(3)">Create group</button></section><section>${empty("Create a group or ask an owner to add you.")}</section>`,
+    <div class="socialRow">${groupActions()}</div></section><section>${empty("Create your first group or join an existing group.")}</section>`,
     );
 }
 function details(i) {
@@ -368,7 +375,7 @@ function details(i) {
     <small>Registered · ${a.created ? date(a.created) : "Unknown (legacy profile)"}</small></div>`;
 }
 function showProfile() {
-    const groups = data.groups.filter((x) => x.members.includes(u));
+    const groups = joinedGroups();
     const totals = [
         ["Joined groups", groups.length],
         [
@@ -522,8 +529,9 @@ function record(message, id) {
         day(),
         u,
         message + (id === undefined ? "" : " · ID " + (id + 1)),
+        uniqueId(),
     ]);
-    persistAccounts();
+    if (!persistAccounts()) return;
 
     render();
     notify(message);
@@ -531,6 +539,8 @@ function record(message, id) {
 function changeStatus(i) {
     if (!signedIn() || !isAdmin() || u === i) return;
     const a = data.accounts[i];
+    if (a.active && data.groups.some((x) => groupRole(x, i) === "Owner"))
+        return notify("Transfer group ownership before deactivation.");
     const action = a.active ? "Deactivate" : "Activate";
     confirmAction(
         action,
@@ -649,10 +659,21 @@ if (
     Array.isArray(data?.users) &&
     Array.isArray(data?.groups)
 ) {
-    migrateAccounts();
+    try {
+        upgradeDemo();
+        upgradeSavings();
+    } catch (error) {
+        document.body.textContent =
+            "Cannot read demo data. Original records preserved. " +
+            error.message;
+        throw error;
+    }
     const savedUser = sessionStorage.getItem("poolside.user");
-    if (savedUser !== null && data.accounts[+savedUser]?.active)
-        beginSession(+savedUser);
+    const sessionIndex = /^\d+$/.test(savedUser)
+        ? Number(savedUser)
+        : userIndex(savedUser);
+    if (savedUser !== null && data.accounts[sessionIndex]?.active)
+        beginSession(sessionIndex);
     else {
         sessionStorage.removeItem("poolside.user");
         showAccess();

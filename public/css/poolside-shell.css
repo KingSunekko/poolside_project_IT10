@@ -1,0 +1,125 @@
+/* Shared Filament dashboard controls */
+:focus-visible { outline: 3px solid #47a87b; outline-offset: 3px; }
+textarea { font: inherit; color: inherit; }
+.avatar { object-fit: cover; flex-shrink: 0; }
+.cta { display:inline-block; background:#165644; color:white; padding:12px 16px; border-radius:12px; text-decoration:none; font-weight:600; }
+#topbar, #topbar > .flex { flex-wrap:nowrap; min-width:0; }
+#toggle-nav { padding:9px; }
+.popover { position:relative; min-width:0; }
+.popover summary { display:flex; align-items:center; gap:6px; cursor:pointer; padding:5px; border-radius:10px; font-weight:600; }
+.popover summary::-webkit-details-marker { display:none; }
+.popover summary b { padding:1px 6px; background:#d4fa87; color:#123e31; font-size:11px; border-radius:99px; }
+.switcher summary span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:35vw; }
+.popover > div {
+    position:absolute; right:0; top:calc(100% + 10px); z-index:30; background:white;
+    width:min(290px,88vw); padding:16px; border-radius:16px; border:1px solid #dfe9e2;
+    box-shadow:0 14px 40px #102d2324; max-height:70vh; overflow:auto; overflow-wrap:anywhere;
+}
+.switcher > div { left:0; right:auto; }
+.popover a, .popover button {
+    display:flex; width:100%; gap:10px; align-items:center; background:none;
+    text-align:left; border:0; padding:10px; border-radius:9px;
+    color:inherit; text-decoration:none; font-weight:500;
+}
+.popover :is(button,a):hover, .popover [aria-current] { background:#87bf7526; }
+.popover small { margin-bottom:4px; }
+#poolside[aria-busy=true] { cursor:progress; }
+#poolside[aria-busy=true]::after {
+    content:'Saving...'; position:fixed; bottom:16px; right:16px; background:#d4fa87;
+    color:#123e31; padding:10px 20px; border-radius:10px;
+}
+#poolside[aria-busy=true] button { opacity:.65; pointer-events:none; }
+@media(min-width:861px) {
+    .compact #sidebar { width:76px; padding:24px 10px; }
+    .compact #sidebar :is(strong,small,footer,button span) { display:none; }
+    .compact #sidebar button { justify-content:center; }
+    .compact #poolside > main { margin-left:76px; }
+}
+@media(max-width:860px) {
+    .compact #sidebar { display:none; }
+    #sidebar nav { scrollbar-width:none; }
+    #sidebar strong { max-width:115px; }
+    #sidebar button { flex-shrink:0; }
+    #topbar { min-height:64px; }
+    #topbar .flex { gap:4px; }
+    .popover { position:static; }
+    #topbar { position:relative; }
+    .popover > div { width:100%; }
+    .intro h1 { font-size:26px; }
+}
+.dark { color-scheme:dark; }
+.dark body { background:#0c1d19; color:#edf6ef; }
+.dark :is(section:not(.hero),dialog,.popover > div,th,input,textarea,select,main button:not(.primary,.link,.active)) {
+    background-color:#162e27; color:#edf6ef; border-color:#345047;
+}
+.dark :is(th, input, textarea, select) { background-color:#203c33; }
+.dark :is(td,th,hr,#topbar) { border-color:#345047; }
+.dark :is(small,.tick) { color:#b4cdc2; }
+.dark .link { color:#c3ef92; }
+.dark .primary { background:#c8f489; color:#103d33; }
+.dark .popover button:hover { background:#294b3f; }
+
+#modal::backdrop {
+    background: rgba(8, 41, 31, .48);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+#modal button[aria-label="Close"] {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #e6f1eb;
+    color: #103d33;
+    font-size: 0;
+    cursor: pointer;
+}
+
+#modal button[aria-label="Close"]::before,
+#modal button[aria-label="Close"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: rotate(45deg);
+}
+
+#modal button[aria-label="Close"]::after { transform: rotate(-45deg); }
+.dark #modal button[aria-label="Close"] { background: #304e44; color: #f3fff7; }
+#modal button[aria-label="Close"]:hover { background: #c8f489; color: #103d33; }
+#modal button[aria-label="Close"]:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+    #content { animation: poolside-arrive 240ms ease-out; }
+    #nav button { transition: background-color 160ms, scale 100ms; }
+    #nav button:active, #toggle-nav:active { scale: .96; }
+    #nav button.active svg { animation: poolside-select 280ms ease-out; }
+
+    @media (min-width: 861px) {
+        #sidebar { transition: width 220ms ease, padding 220ms ease; }
+        #poolside > main { transition: margin-left 220ms ease; }
+        #nav button { white-space: nowrap; }
+    }
+
+    @media (max-width: 860px) {
+        #sidebar { animation: poolside-arrive 180ms ease-out; }
+    }
+}
+
+@keyframes poolside-arrive {
+    from { opacity: .25; translate: 0 8px; }
+    to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes poolside-select {
+    from { scale: .85; }
+    55% { scale: 1.12; }
+    to { scale: 1; }
+}

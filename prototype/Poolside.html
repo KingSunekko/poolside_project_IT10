@@ -9,7 +9,7 @@
             // A missing sibling file should not leave the demo spinning forever.
             window.addEventListener("DOMContentLoaded", () => {
                 const content = document.getElementById("content");
-                if (content.getAttribute("aria-busy") === "true") {
+                if (content?.getAttribute("aria-busy") === "true") {
                     content.setAttribute("aria-busy", "false");
                     document.getElementById("access").textContent =
                         "Poolside could not start. Check the prototype files and browser storage. Back up existing data before troubleshooting.";
@@ -19,13 +19,24 @@
         <script defer src="bootstrap.bundle.min.js"></script>
         <link rel="stylesheet" href="accounts.css" />
         <script defer src="poolside.js"></script>
+        <link rel="stylesheet" href="groups.css">
+        <script defer src="migration.js"></script>
+        <script defer src="permissions.js"></script>
+        <script defer src="groups.js"></script>
+        <script defer src="friends.js"></script>
+        <script defer src="finance.js"></script>
+        <script defer src="goals.js"></script>
+        <script defer src="contributions.js"></script>
+        <script defer src="receipts.js"></script>
+        <script defer src="savings.js"></script>
+        <link rel="stylesheet" href="savings.css">
         <script defer src="accounts.js"></script>
     </head>
     <body class="guest">
         <div id="access"></div>
         <aside id="sidebar" aria-label="Poolside navigation">
             <div class="brand">
-                <strong><i>≋</i><span>Poolside</span></strong>
+                <strong><img src="poolside-logo.png" alt="Poolside" width="128" style="display: block; max-width: 100%; height: auto; background: white; border-radius: 10px"></strong>
                 <button
                     id="collapse"
                     aria-controls="sidebar"
@@ -34,7 +45,7 @@
             </div>
             <nav id="nav" aria-label="Main"></nav>
             <footer>
-                <small>LOCAL DEMO · v1.2</small>
+                <small>LOCAL DEMO · v1.4</small>
                 <button
                     id="reset"
                     title="Reset demo"

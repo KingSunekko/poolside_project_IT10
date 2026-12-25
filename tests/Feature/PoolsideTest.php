@@ -27,7 +27,7 @@ test('members can use the panel without access to student administration', funct
     $this->get('/admin')->assertForbidden();
     $this->get('/poolside/dashboard')->assertOk();
     app(Poolside::class)->run('create', ['name' => 'Weekend']);
-    foreach (['dashboard', 'analysis', 'history', 'borrowing', 'groups', 'friends', 'users', 'activity-log'] as $slug) {
+    foreach (['dashboard', 'analysis', 'history', 'borrowing', 'groups', 'friends', 'activity-log'] as $slug) {
         $this->get('/poolside/'.$slug)->assertOk()->assertSeeText('Weekend')->assertSee('<h1>'.ucfirst(str_replace('-', ' ', $slug)).'</h1>', false);
     }
 });
@@ -37,7 +37,7 @@ test('only the lender can release a shortfall and only the borrower can repay', 
     $pool = app(Poolside::class);
     $this->actingAs($a);
     $pool->run('create', ['name' => 'Weekend']);
-    $pool->run('add', ['email' => $b->email]);
+    DB::table('pool_members')->insert(['group_id' => $pool->group()->id, 'user_id' => $b->id]);
     $pool->run('deposit', ['amount' => 1000]);
     $this->actingAs($b);
     $pool->run('deposit', ['amount' => 100]);
@@ -66,7 +66,7 @@ test('approval rechecks funds and cannot debit a changed balance', function () {
     $pool = app(Poolside::class);
     $this->actingAs($a);
     $pool->run('create', ['name' => 'Trip']);
-    $pool->run('add', ['email' => $b->email]);
+    DB::table('pool_members')->insert(['group_id' => $pool->group()->id, 'user_id' => $b->id]);
     $pool->run('deposit', ['amount' => 100]);
     $this->actingAs($b);
     $pool->run('borrow', ['amount' => 100, 'note' => 'Train', 'lender' => $a->id, 'due' => today('Asia/Manila')->addDay()->toDateString()]);
@@ -77,4 +77,26 @@ test('approval rechecks funds and cannot debit a changed balance', function () {
     expect(DB::table('pool_entries')->sum('amount'))->toEqual(60);
     $pool->run('decline', ['id' => $id]);
     expect(DB::table('pool_loans')->value('status'))->toBe('Declined');
+});
+
+test('members see group totals without another member spending details and stale tabs cannot post', function () {
+    [$owner,$member] = User::factory()->count(2)->create();
+    $this->actingAs($owner);
+    $pool = app(Poolside::class);
+    $pool->run('create', ['name' => 'One']);
+    $first = $pool->group()->id;
+    DB::table('pool_members')->insert(['group_id' => $first, 'user_id' => $member->id]);
+    $pool->run('deposit', ['amount' => 900]);
+    $pool->run('spend', ['amount' => 100, 'note' => 'Private purchase']);
+    $this->actingAs($member);
+    $this->get('/poolside/dashboard')->assertOk()->assertSeeText('800')->assertDontSeeText('Private purchase');
+    $this->get('/poolside/activity-log')->assertDontSeeText('Private purchase');
+    $pool->run('create', ['name' => 'Two']);
+    expect(fn () => $pool->run('deposit', ['amount' => 50], $first))->toThrow(ValidationException::class);
+    $pool->run('switch', ['id' => $first]);
+    session()->forget('pool.'.$member->id);
+    expect($pool->group()->id)->toBe($first);
+    DB::table('pool_members')->where('user_id', $member->id)->where('group_id', $first)->update(['left_at' => now()]);
+    expect($pool->group()->id)->not->toBe($first);
+    expect(DB::table('pool_entries')->sum('amount'))->toEqual(800);
 });

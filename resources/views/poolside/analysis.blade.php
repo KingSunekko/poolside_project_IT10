@@ -6,7 +6,7 @@
     <table>
         <thead><tr><th>Member</th><th>Contributed</th><th>Spent from savings</th><th>Available</th><th>Debt</th></tr></thead>
         <tbody>
-            @forelse ($members as $id)
+            @forelse (($group['manager'] ?? false) ? $members : $members->intersect([$uid]) as $id)
                 <tr>
                     <td>{{ $users[$id] }}</td>
                     <td>{{ $money(abs($entries->where('u', $id)->where('type', 'Deposit')->sum('n'))) }}</td>

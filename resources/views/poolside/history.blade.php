@@ -1,1 +1,2 @@
-@include('poolside.shared.transactions', ['rows' => $entries->reverse()])
+@include('poolside.shared.transactions', ['rows' => $history])
+@include('poolside.shared.pager')

@@ -1,0 +1,130 @@
+﻿.balances {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.balances b {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.balances section:first-child {
+    background: #103d33;
+    color: white;
+}
+.balances section:first-child :is(small, .amount) {
+    color: #d4fa87;
+}
+.breakdown .row {
+    margin: 8px 0;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.savingFilters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+    align-items: end;
+    gap: 12px;
+    margin: 16px 0;
+}
+.savingFilters label,
+.savingFilters input,
+.savingFilters select {
+    min-width: 0;
+    margin: 0;
+    width: 100%;
+}
+.state {
+    display: inline-flex;
+    white-space: nowrap;
+    font-weight: 600;
+    border-radius: 20px;
+    padding: 5px 10px;
+    background: #e5e7eb;
+    color: #374151;
+}
+.Pending {
+    background: #fff1c2;
+    color: #744000;
+}
+.Verified {
+    background: #dcfce7;
+    color: #14532d;
+}
+.Rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.Reversed {
+    background: #ffedd5;
+    color: #9a3412;
+}
+.recordId {
+    display: block;
+    width: 10em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+}
+.record,
+.proof,
+#projection {
+    overflow-wrap: anywhere;
+}
+.proof img {
+    display: block;
+    max-width: 100%;
+    max-height: 300px;
+    margin: 12px auto;
+}
+#receiptDrop,
+#projection {
+    border: 1px dashed var(--line);
+    padding: 14px;
+    border-radius: 14px;
+    margin: 14px 0;
+}
+#projection {
+    background: #84b84b19;
+    border-style: solid;
+}
+#form .ack {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.ack input {
+    width: auto;
+}
+#form textarea {
+    font: inherit;
+    background: transparent;
+    color: inherit;
+    display: block;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.quick button {
+    padding: 7px;
+    font-size: 12px;
+}
+.socialGrid progress {
+    width: 100%;
+    accent-color: #51962b;
+}
+@media (max-width: 1080px) {
+    .balances {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    .balances {
+        grid-template-columns: 1fr;
+    }
+    .savingFilters {
+        grid-template-columns: 1fr;
+    }
+    .socialGrid .amount {
+        font-size: 21px;
+    }
+}

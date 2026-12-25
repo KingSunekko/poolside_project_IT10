@@ -11,7 +11,7 @@
     }
 @endphp
 <section>
-    <div class="row"><h2>Group cash balance</h2><small>Last 30 days</small></div>
+    <div class="row"><h2>{{ ($group['manager'] ?? false) ? 'Group cash balance' : 'My savings balance' }}</h2><small>Last 30 days</small></div>
     <p class="tick">Peak sampled balance · {{ $money($peak) }}</p>
     <svg class="chart" viewBox="-6 0 612 180" preserveAspectRatio="none">
         <defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#80d59b" stop-opacity=".5"/><stop offset="1" stop-color="#80d59b" stop-opacity=".03"/></linearGradient></defs>

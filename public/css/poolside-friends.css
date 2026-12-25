@@ -1,0 +1,11 @@
+.friend-directory { display: grid; gap: 18px; min-width: 0; overflow-wrap: anywhere; }
+.friend-tools, .friend-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.friend-tools input { flex: 1 1 245px; min-width: 0; }
+.friend-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 16px; }
+.friend-directory section { margin: 0; min-width: 0; }
+.friend-identity img, .friend-identity .avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+.friend-identity h2 { margin: 0; }
+.friend-identity > small { margin-left: auto; }
+.friend-directory summary { cursor: pointer; color: #17634d; font-weight: 600; }
+.friend-directory details + .friend-tools, .friend-directory summary + button { margin-top: 14px; }
+.friend-directory [role="alert"] { color: #993626; }

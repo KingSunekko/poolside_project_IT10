@@ -3,11 +3,7 @@
     <div class="ps-auth">
         <aside class="ps-story">
             <div class="ps-brand">
-                <svg viewBox="0 0 40 40" aria-hidden="true">
-                    <rect width="40" height="40" rx="13" fill="#d4fa87"/>
-                    <path d="M9 15q5-4 11 0t11 0M9 21q5-4 11 0t11 0M9 27q5-4 11 0t11 0" fill="none" stroke="#103d32" stroke-width="2.6" stroke-linecap="round"/>
-                </svg>
-                Poolside
+                <img src="{{ asset('poolside-logo.png') }}" alt="Poolside" width="180" style="display: block; max-width: 100%; height: auto; background: white; border-radius: 10px">
             </div>
             <div class="ps-pitch">
                 <h2>Save together.<br><span>Grow together.</span></h2>

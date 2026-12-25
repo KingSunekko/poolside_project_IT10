@@ -1,15 +1,11 @@
-<dialog id="modal">
-    @foreach (['deposit' => 'Contribute', 'spend' => 'Spend savings', 'borrow' => 'Request loan', 'create' => 'Create group', 'add' => 'Add member', 'friend' => 'Add friend', 'repay' => 'Repay loan'] as $action => $title)
+<dialog id="modal" wire:ignore.self>
+    @foreach (['deposit' => 'Contribute', 'spend' => 'Spend savings', 'borrow' => 'Request loan', 'repay' => 'Repay loan'] as $action => $title)
         <form id="{{ $action }}" hidden>
             <div class="row"><h2>{{ $title }}</h2><button type="button" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
             @if (in_array($action, ['deposit', 'spend', 'borrow', 'repay']))
                 <label>Amount (₱)<input name="amount" type="number" required min="1" max="100000000" step="1"></label>
             @endif
-            @if ($action === 'create')
-                <label>Group name<input name="name" required maxlength="45"></label>
-            @elseif (in_array($action, ['friend', 'add']))
-                <label>Registered email<input name="email" type="email" required></label>
-            @elseif ($action === 'repay')
+            @if ($action === 'repay')
                 <input type="hidden" name="id">
                 <p class="outstanding"></p>
             @elseif (in_array($action, ['spend', 'borrow']))
@@ -21,7 +17,7 @@
                         <select required name="lender">
                             @foreach ($members as $id)
                                 @if ($id !== $uid)
-                                    <option value="{{ $id }}">{{ $users[$id] }} · {{ $money($balances[$id] ?? 0) }}</option>
+                                    <option value="{{ $id }}">{{ $users[$id] }}</option>
                                 @endif
                             @endforeach
                         </select>

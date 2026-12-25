@@ -2,10 +2,15 @@
 
 use App\Models\User;
 use App\Poolside\Auth\ForgotPassword;
-use Filament\Facades\Filament;
+use App\Poolside\Auth\Login;
+use App\Poolside\Auth\Register;
 use Filament\Auth\Notifications\ResetPassword;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -24,6 +29,7 @@ test('members can request a signed reset link', function () {
     Livewire::test(ForgotPassword::class)->fillForm(['email' => $user->email])->call('request')->assertHasNoErrors();
     Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
         $this->get($notification->url)->assertOk()->assertSee('poolside-auth.css');
+
         return true;
     });
 });
@@ -31,14 +37,20 @@ test('members can request a signed reset link', function () {
 test('a new member can register and sign in again', function () {
     Filament::setCurrentPanel('poolside');
     $email = fake()->unique()->safeEmail();
-    $password = Illuminate\Support\Str::password(20);
-    Livewire::test(App\Poolside\Auth\Register::class)
-        ->fillForm(['name' => 'Test member', 'email' => $email, 'password' => $password, 'passwordConfirmation' => $password])
+    $password = Str::password(20);
+    Livewire::test(Register::class)
+        ->fillForm(['name' => 'Test member', 'username' => 'tester', 'email' => $email, 'password' => $password, 'passwordConfirmation' => $password])
         ->call('register')->assertHasNoErrors();
     $member = User::whereEmail($email)->firstOrFail();
     $this->assertAuthenticatedAs($member);
+    expect($member->username)->toBe('tester')->and($member->phone)->toBeNull();
     auth()->logout();
-    Livewire::test(App\Poolside\Auth\Login::class)
+    Livewire::test(Login::class)
+        ->fillForm(['email' => 'Tester', 'password' => $password])
+        ->call('authenticate')->assertHasNoErrors();
+    $this->assertAuthenticatedAs($member);
+    auth()->logout();
+    Livewire::test(Login::class)
         ->fillForm(['email' => $email, 'password' => $password])
         ->call('authenticate')->assertHasNoErrors();
     $this->assertAuthenticatedAs($member);
@@ -47,10 +59,20 @@ test('a new member can register and sign in again', function () {
 test('a valid reset token changes the password', function () {
     Filament::setCurrentPanel('poolside');
     $member = User::factory()->create();
-    $token = Illuminate\Support\Facades\Password::createToken($member);
-    $password = Illuminate\Support\Str::password(20);
+    $token = Password::createToken($member);
+    $password = Str::password(20);
     Livewire::test(App\Poolside\Auth\ResetPassword::class, ['email' => $member->email, 'token' => $token])
         ->fillForm(['password' => $password, 'passwordConfirmation' => $password])
         ->call('resetPassword')->assertHasNoErrors();
-    expect(Illuminate\Support\Facades\Hash::check($password, $member->refresh()->password))->toBeTrue();
+    expect(Hash::check($password, $member->refresh()->password))->toBeTrue();
+});
+
+test('handles are unique and inactive accounts cannot sign in or continue a session', function () {
+    Filament::setCurrentPanel('poolside');
+    $user = User::factory()->create(['username' => 'taken', 'active' => false]);
+    Livewire::test(Register::class)->fillForm(['username' => 'Taken'])->call('register')->assertHasFormErrors(['username']);
+    Livewire::test(Login::class)->fillForm(['email' => $user->email, 'password' => 'password'])
+        ->call('authenticate')->assertHasFormErrors(['email']);
+    $this->actingAs($user)->get('/poolside/dashboard')->assertRedirect('/poolside/login');
+    $this->assertGuest();
 });

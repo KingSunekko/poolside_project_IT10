@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\EnsureActiveAccount;
 use App\Poolside\Auth;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -46,8 +47,8 @@ class PoolsidePanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
+                EnsureActiveAccount::class,
                 Authenticate::class,
-            ]);
+            ], isPersistent: true);
     }
 }
-

@@ -107,3 +107,18 @@ Standalone prototype v1.2 · PS-201–212 completed. Open prototype/Poolside.htm
 Changed prototype/Poolside.html and prototype/poolside.js. Added prototype/accounts.js, prototype/accounts.css and prototype/phase2-test.cjs. Account management reuses the original ledger, stable user indexes and debt formula. Group switching now keeps identity fixed. Cloning the seed prevents migration from modifying defaults. Startup protects unreadable storage.
 
 Isolated Edge regression suite passed authentication, profile, roles, mobile navigation, admin actions, ledger, loan, repayment, penalty and migration cases. No physical device or backend checks. See Obsidian Development Logs/2026-12-21 - Phase 2 account prototype.md for linked test evidence, limitations and lessons.
+
+
+### 2026-12-21 04:58:41 PHT (UTC+08:00) · Phase 3
+
+Standalone prototype v1.3. PS-301–313 implemented. Open prototype/Poolside.html and use the fictional account selector. Groups, roles, invitations, switching, archive, settlement and friendships use schema 3 with a recoverable legacy backup. Both isolated Edge suites passed. Browser-only controls require backend enforcement later. Review pending. Phase 4 has not started. See Obsidian Development Logs/2026-12-21 - Phase 3 groups and friends.md and Testing/Phase 03 Groups and Friends Testing.md.
+
+
+### 2026-12-22 21:37:58 PHT (UTC+08:00) - Filament migration
+
+Laravel 13 and Filament 5 are the primary app for Phases 1-3. Use /poolside/dashboard on the running server. Keep prototype/ as a reference. Browser demo identities and records were not imported. Phase 4 files are outside this migration. 32 tests passed, 265 assertions. Run php artisan serve --port=8097 if the local server is stopped. See [[2026-12-22 - Laravel and Filament migration]] and [[Filament migration acceptance]] in Obsidian.
+
+
+### 2026-12-22 21:41:18 PHT (UTC+08:00) · Phase 4 standalone prototype
+
+Standalone prototype v1.4 · PS-401–414 implemented and tested. Open prototype/Poolside.html → Savings. All three isolated Edge suites passed. Review pending. No Phase 5 or Laravel changes in this task. See Obsidian [[Phase 04 - Savings and Contributions]] and [[2026-12-21 - Phase 4 savings and contributions]].

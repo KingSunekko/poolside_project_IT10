@@ -1,3 +1,5 @@
+@import url("../fonts/poppins/poppins.css");
+
 /* Only the Poolside guest layout loads this stylesheet. */
 /* Keep long forms scrollable on short screens. */
 html:has(.ps-auth) {
@@ -175,4 +177,14 @@ html:has(.ps-auth)::-webkit-scrollbar {
     .ps-form { padding: clamp(36px, 7vh, 72px) 24px 40px; }
     .ps-theme { top: -60px; right: 20px; background: transparent; color: white; border-color: #ffffff55; }
     .ps-theme:focus-visible { outline-color: #d4fa87; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ps-fields { animation: poolside-sign-in 340ms ease-out; }
+    .ps-auth .fi-btn:active { scale: .98; }
+}
+
+@keyframes poolside-sign-in {
+    from { opacity: 0; translate: 0 12px; }
+    to { opacity: 1; translate: 0 0; }
 }
